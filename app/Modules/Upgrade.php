@@ -67,26 +67,18 @@ class Upgrade extends Module {
 
 		//retrieve the last message within the $responseBlock
 		$responseBlock  = $responseBlock[ \count($responseBlock) - 1 ];
-		$responsePlugin = $responseBlock->message ?? '';
+		$responsePlugin = $responseBlock->update_data ?? [];
+
+		$hasUpdateData = \is_object( $responsePlugin ) && ! empty( (array)$responsePlugin );
+		$hasNewVersion = isset( $responsePlugin->new_version ) && \version_compare( $responsePlugin->new_version, $this->settings->version, '>' );
 
 		// Feed the update data into WP update
-		if( \is_object( $responsePlugin ) && ! empty( (array)$responsePlugin ) ) {
-
-			// When it is code_version in sl_action
-			if( ! isset( $responsePlugin->new_version ) && isset( $responsePlugin->version ) ) {
-
-				// If it is no a new version
-				if( \version_compare( $responsePlugin->version, $this->settings->version, '<=' ) ) {
-					return $checkedData;
-				}
-
-				$responsePlugin->new_version = $responsePlugin->version;
-			}
+		if( $hasUpdateData && $hasNewVersion ) {
 
 			//include slug and plugin data
 			$responsePlugin->slug   = $this->settings->slug;
 			$responsePlugin->plugin = $this->settings->plugin;
-			$responsePlugin->url    = $responsePlugin->homepage;
+			$responsePlugin->url    = $responsePlugin->homepage ?? '';
 
 			//if sections are being set
 			if ( isset( $responsePlugin->sections ) ) {

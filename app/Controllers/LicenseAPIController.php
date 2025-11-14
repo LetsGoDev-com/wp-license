@@ -288,7 +288,7 @@ Class LicenseAPIController {
 
 		$params = [
 			'woo_sl_action'     => $action,
-			'version'           => $this->settings->version,
+			'api_version'       => $this->settings->version,
 			'product_unique_id' => $this->settings->product,
 			'licence_key'       => $licenseKey,
 			'domain'            => $this->settings->domain,
